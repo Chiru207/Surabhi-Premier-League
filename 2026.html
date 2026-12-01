@@ -274,7 +274,7 @@
     #sponsors > h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 700; text-align: center; margin-bottom: clamp(20px, 3vh, 30px); }
     .sponsors-stage { position: relative; }
     .sponsors-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: clamp(20px, 3vw, 30px); margin-top: clamp(20px, 3vh, 30px); }
-    .sponsors-grid.slideshow { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; margin-left: 58px; margin-right: 58px; }
+    .sponsors-grid.slideshow { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; margin-left: 58px; margin-right: 58px; touch-action: pan-y; }
     .sponsors-slideshow-bar {
       position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center;
       margin: 0; pointer-events: none; z-index: 2;
@@ -1181,6 +1181,23 @@ End section: Closing note -->
 
       document.getElementById("sponsors-prev").addEventListener("click", function () { step(-1); restart(); });
       document.getElementById("sponsors-next").addEventListener("click", function () { step(1); restart(); });
+      var startX = 0;
+      var startY = 0;
+      grid.addEventListener("touchstart", function (e) {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        startX = e.changedTouches[0].clientX;
+        startY = e.changedTouches[0].clientY;
+      }, { passive: true });
+      grid.addEventListener("touchend", function (e) {
+        var section = document.getElementById("sponsors");
+        if (expanded || !section || !section.classList.contains("active")) return;
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        step(dx < 0 ? 1 : -1);
+        restart();
+      }, { passive: true });
       showAll.addEventListener("click", function () { expanded = !expanded; render(); restart(); });
       function refreshSlot() {
         slotHeight.wide = 0;
