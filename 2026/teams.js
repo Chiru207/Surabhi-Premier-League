@@ -215,6 +215,11 @@
       team1: "RBR Returns", team1Runs: 173, team1Overs: "16.0", team1AllOut: false,
       team2: "Bakaabeka Strikers", team2Runs: 117, team2Overs: "16.0", team2AllOut: false,
       winner: "RBR Returns"
+    },
+    {
+      team1: "BULLS", team1Runs: 108, team1Overs: "16.0", team1AllOut: false,
+      team2: "King Fighters 2.0", team2Runs: 111, team2Overs: "12.3", team2AllOut: false,
+      winner: "King Fighters 2.0"
     }
   ];
 
