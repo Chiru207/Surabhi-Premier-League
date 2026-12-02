@@ -126,7 +126,18 @@
     .nrr-negative { color: #b42318; font-weight: 700; }
     .nrr-neutral { color: #7d6d8c; font-weight: 700; }
     .schedule-title { text-align: center; font-size: clamp(24px, 4vw, 36px); margin-bottom: 8px; }
-    .tournament-dates { text-align: center; color: #7d6d8c; font-size: clamp(16px, 2.5vw, 20px); font-weight: 600; margin: 0 0 28px; }
+    .schedule-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 22px; }
+    .schedule-tab {
+      font: inherit; font-weight: 700; color: #5b2d91; background: #ffffff;
+      border: 2px solid #eadff5; border-radius: 999px; padding: 10px 18px; cursor: pointer;
+    }
+    .schedule-tab:hover { border-color: #6a35a8; }
+    .schedule-tab[aria-selected="true"] {
+      color: #ffffff; border-color: #6a35a8;
+      background: linear-gradient(135deg, #6a35a8 0%, #8b5cc7 100%);
+      box-shadow: 0 4px 12px rgba(106, 53, 168, 0.28);
+    }
+    [data-schedule-panel][hidden] { display: none !important; }
     .day-schedule {
       background: linear-gradient(135deg, #ffffff 0%, #f8f4fb 100%);
       border: 2px solid #eadff5; border-radius: 16px; padding: clamp(20px, 3vh, 30px);
@@ -411,8 +422,13 @@
     </section>
     <section class="view" id="schedule">
       <h2 class="schedule-title">Tournament Schedule</h2>
-      <p class="tournament-dates">02-12-2026 to 04-12-2026</p>
-      <div class="day-schedule">
+      <div class="schedule-tabs" role="tablist" aria-label="Schedule">
+        <button type="button" class="schedule-tab" role="tab" data-schedule="draw" aria-selected="false">Teams draw</button>
+        <button type="button" class="schedule-tab" role="tab" data-schedule="day1" aria-selected="false">Day 1</button>
+        <button type="button" class="schedule-tab" role="tab" data-schedule="day2" aria-selected="false">Day 2</button>
+        <button type="button" class="schedule-tab" role="tab" data-schedule="day3" aria-selected="false">Day 3</button>
+      </div>
+      <div class="day-schedule" data-schedule-panel="day1" hidden>
         <div class="day-header">
           <div class="day-title">Day 1 <span class="stage-badge">GROUP MATCHES</span></div>
           <div class="day-date">Wednesday, 02-12-2026</div>
@@ -423,7 +439,7 @@
           <div class="match-item"><span class="match-label">M3</span><span class="match-time">2:00 PM</span><a class="match-link" href="https://cricheroes.com/scorecard/28571571/SURABHI-PREMIER-LEAGUE---2026/Black-Panthers-vs-RISING-WARRIORS" target="_blank" rel="noopener noreferrer">CricHeroes Scorecard</a><a class="match-team" href="2026.html?view=teams&amp;team=18"><img src="2026/photos/gnanasai_logo.jpg" alt=""><span class="match-team-name">Black Panthers</span><span class="match-team-meta">E · SA GNANA SAI MOHAN</span></a><div class="match-vs">VS</div><a class="match-team" href="2026.html?view=teams&amp;team=32"><img src="2026/photos/Subhakar_logo.jpeg" alt=""><span class="match-team-name">Rising Warriors</span><span class="match-team-meta">F · V Sai Subhakar</span></a></div>
         </div>
       </div>
-      <div class="day-schedule">
+      <div class="day-schedule" data-schedule-panel="day2" hidden>
         <div class="day-header">
           <div class="day-title">Day 2 <span class="stage-badge">GROUP MATCHES</span></div>
           <div class="day-date">Thursday, 03-12-2026</div>
@@ -434,7 +450,7 @@
           <div class="match-item"><span class="match-label">M6</span><span class="match-time">2:00 PM</span><a class="match-team light" href="2026.html?view=teams&amp;team=11"><img src="2026/photos/Rajaram_logo.jpeg" alt=""><span class="match-team-name">King Fighters 2.0</span><span class="match-team-meta">D · Nallapati Rajaram</span></a><div class="match-vs">VS</div><a class="match-team" href="2026.html?view=teams&amp;team=18"><img src="2026/photos/gnanasai_logo.jpg" alt=""><span class="match-team-name">Black Panthers</span><span class="match-team-meta">E · SA GNANA SAI MOHAN</span></a></div>
         </div>
       </div>
-      <div class="day-schedule">
+      <div class="day-schedule" data-schedule-panel="day3" hidden>
         <div class="day-header">
           <div class="day-title">Day 3 <span class="stage-badge">ELIMINATOR &amp; FINAL</span></div>
           <div class="day-date">Friday, 04-12-2026</div>
@@ -444,7 +460,7 @@
           <div class="match-item final-match"><span class="match-label-final-label">FINAL</span><span class="match-time">12:00 Noon</span><div class="match-team slot">1st Place</div><div class="match-vs">VS</div><div class="match-team slot">Winner of Eliminator</div></div>
         </div>
       </div>
-      <div class="circle-legend-container">
+      <div class="circle-legend-container" data-schedule-panel="draw" hidden>
         <div class="teams-circle-container">
           <div class="teams-circle">
             <div class="team-letter">A</div>
@@ -1228,6 +1244,28 @@ End section: Closing note -->
       render();
       restart();
       setTimeout(refreshSlot, 0);
+    })();
+  </script>
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll(".schedule-tab");
+      var panels = document.querySelectorAll("[data-schedule-panel]");
+      if (!tabs.length) return;
+      function show(id) {
+        tabs.forEach(function (tab) {
+          tab.setAttribute("aria-selected", tab.getAttribute("data-schedule") === id ? "true" : "false");
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-schedule-panel") !== id;
+        });
+      }
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () { show(tab.getAttribute("data-schedule")); });
+      });
+      var today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(new Date());
+      show(today < "2026-12-03" ? "day1" : today < "2026-12-04" ? "day2" : "day3");
     })();
   </script>
   <script src="2026/teams.js?v=19"></script>
