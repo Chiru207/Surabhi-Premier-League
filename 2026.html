@@ -40,6 +40,7 @@
       transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
     }
     .home-slide.active { opacity: 1; transform: translateX(0); z-index: 1; }
+    .home-slide[data-href].active { cursor: pointer; }
     .home-slide.leave { opacity: 0; transform: translateX(-100%); z-index: 2; }
     .home-slide.leave-right { opacity: 0; transform: translateX(100%); z-index: 2; }
     @media (max-width: 720px) {
@@ -380,7 +381,7 @@
           <p class="home-day" id="home-day"></p>
           <div class="home-slideshow" id="home-slideshow">
             <img class="home-slide active" src="2026/SPL-2026%20flyer.png" alt="Surabhi Premier League 2026 flyer">
-            <img class="home-slide" data-day="Day - 1" src="2026/matches/m1.jpg?v=2" alt="Bakaabeka Strikers vs RBR Returns, Wednesday 2 December, 8:00 AM">
+            <img class="home-slide" data-day="Day - 1" data-href="https://cricheroes.com/scorecard/28570396/SURABHI-PREMIER-LEAGUE---2026/RBR-Returns-vs-Bakaabeka-Strikers" src="2026/matches/m1.jpg?v=2" alt="Bakaabeka Strikers vs RBR Returns, Wednesday 2 December, 8:00 AM">
             <img class="home-slide" data-day="Day - 1" src="2026/matches/m2.jpg?v=2" alt="King Fighters 2.0 vs Bulls, Wednesday 2 December, 11:00 AM">
             <img class="home-slide" data-day="Day - 1" src="2026/matches/m3.jpg?v=2" alt="Black Panthers vs Rising Warriors, Wednesday 2 December, 2:00 PM">
             <img class="home-slide" data-day="Day - 2" src="2026/matches/m4.jpg?v=1" alt="RBR Returns vs Bulls, Thursday 3 December, 8:00 AM">
@@ -417,7 +418,7 @@
           <div class="day-date">Wednesday, 02-12-2026</div>
         </div>
         <div class="matches-list">
-          <div class="match-item"><span class="match-label">M1</span><span class="match-time">8:00 AM</span><a class="match-team" href="2026.html?view=teams&amp;team=59"><img src="2026/photos/Bhanu_logo.jpeg" alt=""><span class="match-team-name">Bakaabeka Strikers</span><span class="match-team-meta">A · CV BHANU</span></a><div class="match-vs">VS</div><a class="match-team light" href="2026.html?view=teams&amp;team=26"><img src="2026/photos/Charan_logo.jpg" alt=""><span class="match-team-name">RBR Returns</span><span class="match-team-meta">B · R Charan</span></a></div>
+          <div class="match-item"><span class="match-label">M1</span><span class="match-time">8:00 AM</span><a class="match-link" href="https://cricheroes.com/scorecard/28570396/SURABHI-PREMIER-LEAGUE---2026/RBR-Returns-vs-Bakaabeka-Strikers" target="_blank" rel="noopener noreferrer">CricHeroes</a><a class="match-team" href="2026.html?view=teams&amp;team=59"><img src="2026/photos/Bhanu_logo.jpeg" alt=""><span class="match-team-name">Bakaabeka Strikers</span><span class="match-team-meta">A · CV BHANU</span></a><div class="match-vs">VS</div><a class="match-team light" href="2026.html?view=teams&amp;team=26"><img src="2026/photos/Charan_logo.jpg" alt=""><span class="match-team-name">RBR Returns</span><span class="match-team-meta">B · R Charan</span></a></div>
           <div class="match-item"><span class="match-label">M2</span><span class="match-time">11:00 AM</span><a class="match-team" href="2026.html?view=teams&amp;team=47"><img src="2026/photos/Sairam_logo.jpeg" alt=""><span class="match-team-name">BULLS</span><span class="match-team-meta">C · V Sairam</span></a><div class="match-vs">VS</div><a class="match-team light" href="2026.html?view=teams&amp;team=11"><img src="2026/photos/Rajaram_logo.jpeg" alt=""><span class="match-team-name">King Fighters 2.0</span><span class="match-team-meta">D · Nallapati Rajaram</span></a></div>
           <div class="match-item"><span class="match-label">M3</span><span class="match-time">2:00 PM</span><a class="match-team" href="2026.html?view=teams&amp;team=18"><img src="2026/photos/gnanasai_logo.jpg" alt=""><span class="match-team-name">Black Panthers</span><span class="match-team-meta">E · SA GNANA SAI MOHAN</span></a><div class="match-vs">VS</div><a class="match-team" href="2026.html?view=teams&amp;team=32"><img src="2026/photos/Subhakar_logo.jpeg" alt=""><span class="match-team-name">Rising Warriors</span><span class="match-team-meta">F · V Sai Subhakar</span></a></div>
         </div>
@@ -1094,6 +1095,7 @@ End section: Closing note -->
       function stop() { clearInterval(timer); }
       var startX = 0;
       var startY = 0;
+      var ignoreClick = false;
       root.addEventListener("touchstart", function (e) {
         if (!e.changedTouches || !e.changedTouches.length) return;
         startX = e.changedTouches[0].clientX;
@@ -1104,9 +1106,19 @@ End section: Closing note -->
         var dx = e.changedTouches[0].clientX - startX;
         var dy = e.changedTouches[0].clientY - startY;
         if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        ignoreClick = true;
+        setTimeout(function () { ignoreClick = false; }, 400);
         show(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
         start();
       }, { passive: true });
+      root.addEventListener("click", function () {
+        if (ignoreClick) {
+          ignoreClick = false;
+          return;
+        }
+        var href = slides[index].getAttribute("data-href");
+        if (href) window.open(href, "_blank", "noopener");
+      });
       new MutationObserver(function () {
         if (home.classList.contains("active")) start();
         else stop();
