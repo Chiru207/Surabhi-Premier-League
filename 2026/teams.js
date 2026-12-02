@@ -209,18 +209,95 @@
     return '<table class="team-sheet"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
   }
 
+  // Completed matches. Group games are 16 overs; an all-out innings counts as 16 overs for NRR.
+  var results = [
+    {
+      team1: "RBR Returns", team1Runs: 173, team1Overs: "16.0", team1AllOut: false,
+      team2: "Bakaabeka Strikers", team2Runs: 117, team2Overs: "16.0", team2AllOut: false,
+      winner: "RBR Returns"
+    }
+  ];
+
+  function oversDecimal(overs, allOut) {
+    if (allOut) return 16;
+    var parts = String(overs).split(".");
+    var whole = parseInt(parts[0], 10) || 0;
+    var balls = parts.length > 1 ? parseInt(parts[1], 10) || 0 : 0;
+    return whole + balls / 6;
+  }
+
+  function oversLabel(list) {
+    if (!list.length) return "0";
+    var whole = 0;
+    var balls = 0;
+    list.forEach(function (overs) {
+      var parts = String(overs).split(".");
+      whole += parseInt(parts[0], 10) || 0;
+      balls += parts.length > 1 ? parseInt(parts[1], 10) || 0 : 0;
+    });
+    whole += Math.floor(balls / 6);
+    balls = balls % 6;
+    return balls ? whole + "." + balls : String(whole);
+  }
+
+  function teamRecord(name) {
+    var record = { played: 0, won: 0, lost: 0, points: 0, scored: 0, conceded: 0, faced: [], bowled: [], facedDec: 0, bowledDec: 0 };
+    results.forEach(function (match) {
+      var side = match.team1 === name ? 1 : match.team2 === name ? 2 : 0;
+      if (!side) return;
+      var scored = side === 1 ? match.team1Runs : match.team2Runs;
+      var conceded = side === 1 ? match.team2Runs : match.team1Runs;
+      var faced = side === 1 ? match.team1Overs : match.team2Overs;
+      var bowled = side === 1 ? match.team2Overs : match.team1Overs;
+      var facedOut = side === 1 ? match.team1AllOut : match.team2AllOut;
+      var bowledOut = side === 1 ? match.team2AllOut : match.team1AllOut;
+      record.played += 1;
+      record.scored += scored;
+      record.conceded += conceded;
+      record.faced.push(facedOut ? "16.0" : faced);
+      record.bowled.push(bowledOut ? "16.0" : bowled);
+      record.facedDec += oversDecimal(faced, facedOut);
+      record.bowledDec += oversDecimal(bowled, bowledOut);
+      if (match.winner === name) {
+        record.won += 1;
+        record.points += 2;
+      } else if (match.winner) {
+        record.lost += 1;
+      }
+    });
+    var forRate = record.facedDec ? record.scored / record.facedDec : 0;
+    var againstRate = record.bowledDec ? record.conceded / record.bowledDec : 0;
+    record.nrr = forRate - againstRate;
+    return record;
+  }
+
   function renderPoints() {
     var body = document.getElementById("points-table-body");
     if (!body) return;
-    body.innerHTML = teams.map(function (team) {
+    var rows = teams.map(function (team, index) {
+      return { team: team, record: teamRecord(team.teamName), order: index };
+    });
+    rows.sort(function (a, b) {
+      if (b.record.points !== a.record.points) return b.record.points - a.record.points;
+      if (b.record.nrr !== a.record.nrr) return b.record.nrr - a.record.nrr;
+      return a.order - b.order;
+    });
+    body.innerHTML = rows.map(function (row) {
+      var team = row.team;
+      var record = row.record;
       var named = !!team.logo;
       var label = named ? team.teamName : team.captain;
       var src = named ? PHOTO + team.logo : PHOTO + team.photo;
+      var nrrClass = record.nrr > 0 ? "nrr-positive" : record.nrr < 0 ? "nrr-negative" : "nrr-neutral";
+      var scored = record.played ? record.scored + " (" + oversLabel(record.faced) + ")" : "0 (0)";
+      var conceded = record.played ? record.conceded + " (" + oversLabel(record.bowled) + ")" : "0 (0)";
       return "<tr><td><div class=\"team-cell\">" +
         "<img class=\"points-mark " + (named ? "logo" : "photo") + "\" src=\"" + src + "\" alt=\"" + esc(label) + "\" onerror=\"this.remove()\">" +
         "<span class=\"team-name-cell\">" + esc(label) + "</span></div></td>" +
-        "<td>0</td><td>0</td><td>0</td><td class=\"points-highlight\">0</td>" +
-        "<td>0 (0)</td><td>0 (0)</td><td class=\"nrr-neutral\">0.000</td></tr>";
+        "<td>" + record.played + "</td><td>" + record.won + "</td><td>" + record.lost + "</td>" +
+        "<td class=\"points-highlight\">" + record.points + "</td>" +
+        "<td>" + scored + "</td><td>" + conceded + "</td>" +
+        "<td class=\"" + nrrClass + "\">" + record.nrr.toFixed(3) + "</td></tr>";
     }).join("");
   }
 
