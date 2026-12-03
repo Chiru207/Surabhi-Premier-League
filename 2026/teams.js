@@ -225,6 +225,11 @@
       team1: "Black Panthers", team1Runs: 96, team1Overs: "15.4", team1AllOut: true,
       team2: "Rising Warriors", team2Runs: 97, team2Overs: "11.1", team2AllOut: false,
       winner: "Rising Warriors"
+    },
+    {
+      team1: "BULLS", team1Runs: 121, team1Overs: "16.0", team1AllOut: false,
+      team2: "RBR Returns", team2Runs: 120, team2Overs: "16.0", team2AllOut: false,
+      winner: "BULLS"
     }
   ];
 
