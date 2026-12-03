@@ -235,6 +235,11 @@
       team1: "Rising Warriors", team1Runs: 151, team1Overs: "16.0", team1AllOut: false,
       team2: "Bakaabeka Strikers", team2Runs: 110, team2Overs: "14.0", team2AllOut: true,
       winner: "Rising Warriors"
+    },
+    {
+      team1: "Black Panthers", team1Runs: 178, team1Overs: "16.0", team1AllOut: false,
+      team2: "King Fighters 2.0", team2Runs: 129, team2Overs: "15.4", team2AllOut: true,
+      winner: "Black Panthers"
     }
   ];
 
